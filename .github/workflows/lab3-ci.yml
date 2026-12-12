@@ -1,13 +1,18 @@
 
-name: Lab 3 Java CI
+name: Lab 3 Java CI and Release
 
 on:
   push:
     branches:
       - lab3-development
+    tags:
+      - 'lab3-v*'
   pull_request:
     branches:
       - lab3-development
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -28,14 +33,19 @@ jobs:
           java-version: '17'
           cache: maven
 
-      - name: Run tests and generate coverage
+      - name: Run tests and build executable JAR
         run: mvn clean verify
-
-      - name: Build project
-        run: mvn package
 
       - name: Upload JAR artifact
         uses: actions/upload-artifact@v4
         with:
           name: travel-booking-system
-          path: lab3/TravelBookingSystem-FullProject/target/*.jar
+          path: lab3/TravelBookingSystem-FullProject/target/travel-booking-system-1.0.0.jar
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/lab3-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Travel Booking System ${{ github.ref_name }}
+          generate_release_notes: true
+          files: lab3/TravelBookingSystem-FullProject/target/travel-booking-system-1.0.0.jar
