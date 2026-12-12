@@ -1,0 +1,731 @@
+
+==================================================
+FILE: src/main/java/com/travelbooking/App.java
+==================================================
+package com.travelbooking;
+import com.travelbooking.cli.ConsoleMenu;
+public class App {
+ public static void main(String[] args){System.out.println("Travel Booking System");new ConsoleMenu().run();}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/cli/ConsoleMenu.java
+==================================================
+package com.travelbooking.cli;
+import java.util.Scanner;
+public class ConsoleMenu {
+ public void run(){try(Scanner scanner=new Scanner(System.in)){boolean running=true;while(running){System.out.println("\\n=== TRAVEL BOOKING SYSTEM ===");System.out.println("1. View system information");System.out.println("0. Exit");System.out.print("Choose: ");String choice=scanner.nextLine().trim();switch(choice){case "1"->System.out.println("Manage flights, hotels, passengers and bookings through the domain services.");case "0"->running=false;default->System.out.println("Invalid option. Try again.");}}}}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/exception/BookingNotFoundException.java
+==================================================
+package com.travelbooking.exception;
+public class BookingNotFoundException extends RuntimeException {
+    public BookingNotFoundException(String message) { super(message == null || message.isBlank() ? "Booking could not be found" : message); }
+    public BookingNotFoundException() { this("Booking could not be found"); }
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/exception/DocumentExpiredException.java
+==================================================
+package com.travelbooking.exception;
+public class DocumentExpiredException extends RuntimeException {
+    public DocumentExpiredException(String message) { super(message == null || message.isBlank() ? "Travel document has expired" : message); }
+    public DocumentExpiredException() { this("Travel document has expired"); }
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/exception/DuplicateBookingException.java
+==================================================
+package com.travelbooking.exception;
+public class DuplicateBookingException extends RuntimeException {
+    public DuplicateBookingException(String message) { super(message == null || message.isBlank() ? "A booking with this reference already exists" : message); }
+    public DuplicateBookingException() { this("A booking with this reference already exists"); }
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/exception/FlightNotAvailableException.java
+==================================================
+package com.travelbooking.exception;
+public class FlightNotAvailableException extends RuntimeException {
+    public FlightNotAvailableException(String message) { super(message == null || message.isBlank() ? "Requested flight is not available" : message); }
+    public FlightNotAvailableException() { this("Requested flight is not available"); }
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/exception/HotelNotAvailableException.java
+==================================================
+package com.travelbooking.exception;
+public class HotelNotAvailableException extends RuntimeException {
+    public HotelNotAvailableException(String message) { super(message == null || message.isBlank() ? "No suitable hotel room is available" : message); }
+    public HotelNotAvailableException() { this("No suitable hotel room is available"); }
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/exception/InsufficientCapacityException.java
+==================================================
+package com.travelbooking.exception;
+public class InsufficientCapacityException extends RuntimeException {
+    public InsufficientCapacityException(String message) { super(message == null || message.isBlank() ? "There is not enough capacity" : message); }
+    public InsufficientCapacityException() { this("There is not enough capacity"); }
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/exception/InvalidCouponException.java
+==================================================
+package com.travelbooking.exception;
+public class InvalidCouponException extends RuntimeException {
+    public InvalidCouponException(String message) { super(message == null || message.isBlank() ? "Coupon is invalid or expired" : message); }
+    public InvalidCouponException() { this("Coupon is invalid or expired"); }
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/exception/InvalidTravelDateException.java
+==================================================
+package com.travelbooking.exception;
+public class InvalidTravelDateException extends RuntimeException {
+    public InvalidTravelDateException(String message) { super(message == null || message.isBlank() ? "Travel date is invalid" : message); }
+    public InvalidTravelDateException() { this("Travel date is invalid"); }
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/exception/PassengerNotFoundException.java
+==================================================
+package com.travelbooking.exception;
+public class PassengerNotFoundException extends RuntimeException {
+    public PassengerNotFoundException(String message) { super(message == null || message.isBlank() ? "Passenger could not be found" : message); }
+    public PassengerNotFoundException() { this("Passenger could not be found"); }
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/exception/PaymentFailedException.java
+==================================================
+package com.travelbooking.exception;
+public class PaymentFailedException extends RuntimeException {
+    public PaymentFailedException(String message) { super(message == null || message.isBlank() ? "Payment could not be completed" : message); }
+    public PaymentFailedException() { this("Payment could not be completed"); }
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/exception/RefundNotAllowedException.java
+==================================================
+package com.travelbooking.exception;
+public class RefundNotAllowedException extends RuntimeException {
+    public RefundNotAllowedException(String message) { super(message == null || message.isBlank() ? "Refund is not allowed for this payment" : message); }
+    public RefundNotAllowedException() { this("Refund is not allowed for this payment"); }
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/exception/SeatAlreadyReservedException.java
+==================================================
+package com.travelbooking.exception;
+public class SeatAlreadyReservedException extends RuntimeException {
+    public SeatAlreadyReservedException(String message) { super(message == null || message.isBlank() ? "The selected seat is already reserved" : message); }
+    public SeatAlreadyReservedException() { this("The selected seat is already reserved"); }
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/Address.java
+==================================================
+package com.travelbooking.model;
+public class Address {
+ private final String street,city,country,postalCode;
+ public Address(String street,String city,String country,String postalCode){this.street=req(street);this.city=req(city);this.country=req(country);this.postalCode=req(postalCode);}
+ private static String req(String s){if(s==null||s.isBlank())throw new IllegalArgumentException("Address fields are required");return s.trim();}
+ public String format(){return street+", "+city+", "+postalCode+", "+country;}
+ public boolean isInCity(String value){return value!=null&&city.equalsIgnoreCase(value.trim());}
+ public String getCity(){return city;} public String getCountry(){return country;}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/Aircraft.java
+==================================================
+package com.travelbooking.model;
+import java.util.*;
+public class Aircraft {
+ private final String registration; private String model; private final List<Seat> seats=new ArrayList<>();
+ public Aircraft(String reg,String model){if(reg==null||reg.isBlank())throw new IllegalArgumentException("Registration required");registration=reg.trim();setModel(model);}
+ public void setModel(String m){if(m==null||m.isBlank())throw new IllegalArgumentException("Model required");model=m.trim();}
+ public void addSeat(Seat s){if(s==null||seats.stream().anyMatch(x->x.getNumber().equals(s.getNumber())))throw new IllegalArgumentException("Invalid or duplicate seat");seats.add(s);}
+ public int availableSeats(){return (int)seats.stream().filter(Seat::available).count();}
+ public List<Seat> getSeats(){return Collections.unmodifiableList(seats);} public String getRegistration(){return registration;}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/Airline.java
+==================================================
+package com.travelbooking.model;
+public class Airline {
+ private final String code; private String name,supportEmail;
+ public Airline(String code,String name,String email){if(code==null||!code.matches("[A-Z0-9]{2,3}"))throw new IllegalArgumentException("Invalid airline code");this.code=code;rename(name);setSupportEmail(email);}
+ public void rename(String n){if(n==null||n.isBlank())throw new IllegalArgumentException("Name required");name=n.trim();}
+ public void setSupportEmail(String e){if(e==null||!e.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"))throw new IllegalArgumentException("Invalid email");supportEmail=e.trim();}
+ public boolean hasCode(String s){return code.equalsIgnoreCase(s==null?"":s.trim());}
+ public String getCode(){return code;} public String getName(){return name;}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/Airport.java
+==================================================
+package com.travelbooking.model;
+public class Airport {
+ private final String code; private String name; private final City city;
+ public Airport(String code,String name,City city){if(code==null||!code.matches("[A-Z]{3}"))throw new IllegalArgumentException("Airport code must have 3 letters");this.code=code;rename(name);this.city=java.util.Objects.requireNonNull(city);}
+ public void rename(String n){if(n==null||n.isBlank())throw new IllegalArgumentException("Name required");name=n.trim();}
+ public boolean serves(String cityName){return city.getName().equalsIgnoreCase(cityName==null?"":cityName.trim());}
+ public String getCode(){return code;} public City getCity(){return city;} public String getName(){return name;}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/Amenity.java
+==================================================
+package com.travelbooking.model;
+public enum Amenity { WIFI, AIR_CONDITIONING, TV, MINIBAR, BALCONY, SEA_VIEW, PARKING, POOL, GYM }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/AvailabilityCalendar.java
+==================================================
+package com.travelbooking.model;
+   import java.util.*; import java.time.*; import java.math.*; 
+   public class AvailabilityCalendar {
+   private final Map<LocalDate,Integer> inventory=new HashMap<>();
+public void setCapacity(LocalDate date,int count){if(date==null||count<0)throw new IllegalArgumentException("Invalid capacity");inventory.put(date,count);}
+public boolean hasCapacity(LocalDate date,int requested){return requested>0&&inventory.getOrDefault(date,0)>=requested;}
+public void allocate(LocalDate date,int count){if(!hasCapacity(date,count))throw new IllegalStateException("Capacity unavailable");inventory.put(date,inventory.get(date)-count);}
+public int remaining(LocalDate date){return inventory.getOrDefault(date,0);}
+   }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/Baggage.java
+==================================================
+package com.travelbooking.model;
+   import java.util.*; import java.time.*; import java.math.*; 
+   public class Baggage {
+   private final String tag; private double weightKg; private final int maxWeightKg; private boolean checkedIn;
+public Baggage(String tag,double weight,int max){if(tag==null||tag.isBlank()||weight<=0||max<=0)throw new IllegalArgumentException("Invalid baggage");this.tag=tag;maxWeightKg=max;setWeight(weight);}
+public void setWeight(double w){if(w<=0||w>maxWeightKg)throw new IllegalArgumentException("Baggage exceeds limit");weightKg=w;}
+public void checkIn(){if(checkedIn)throw new IllegalStateException("Already checked in");checkedIn=true;} public boolean isOverLimit(){return weightKg>maxWeightKg;} public String getTag(){return tag;}
+   }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/Booking.java
+==================================================
+package com.travelbooking.model;
+import java.time.*;import java.util.*;
+public class Booking {
+ private final String reference; private final Passenger leadPassenger; private final LocalDate createdOn; private BookingStatus status=BookingStatus.PENDING; private final List<Passenger> passengers=new ArrayList<>(); private final List<String> itemDescriptions=new ArrayList<>();
+ public Booking(String ref,Passenger lead){if(ref==null||ref.isBlank())throw new IllegalArgumentException("Reference required");reference=ref;leadPassenger=Objects.requireNonNull(lead);createdOn=LocalDate.now();passengers.add(lead);}
+ public void addPassenger(Passenger p){if(status!=BookingStatus.PENDING)throw new IllegalStateException("Booking locked");if(passengers.stream().anyMatch(x->x.getId().equals(p.getId())))throw new IllegalArgumentException("Passenger already added");passengers.add(Objects.requireNonNull(p));}
+ public void addItem(String item){if(status!=BookingStatus.PENDING)throw new IllegalStateException("Booking locked");if(item==null||item.isBlank())throw new IllegalArgumentException("Item required");itemDescriptions.add(item.trim());}
+ public void confirm(){if(status!=BookingStatus.PENDING||itemDescriptions.isEmpty())throw new IllegalStateException("Booking requires items and pending status");status=BookingStatus.CONFIRMED;}
+ public void cancel(){if(status==BookingStatus.COMPLETED)throw new IllegalStateException("Completed booking cannot cancel");status=BookingStatus.CANCELLED;}
+ public void complete(){if(status!=BookingStatus.CONFIRMED)throw new IllegalStateException("Only confirmed booking completes");status=BookingStatus.COMPLETED;}
+ public int passengerCount(){return passengers.size();} public String getReference(){return reference;} public BookingStatus getStatus(){return status;} public List<Passenger> getPassengers(){return List.copyOf(passengers);}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/BookingItem.java
+==================================================
+package com.travelbooking.model;
+   import java.util.*; import java.time.*; import java.math.*; 
+   public class BookingItem {
+   private final String description; private final BigDecimal price; private final int quantity;
+public BookingItem(String description,BigDecimal price,int quantity){if(description==null||description.isBlank()||price==null||price.signum()<0||quantity<1)throw new IllegalArgumentException("Invalid booking item");this.description=description;this.price=price;this.quantity=quantity;}
+public BigDecimal subtotal(){return price.multiply(BigDecimal.valueOf(quantity));} public boolean isComplimentary(){return price.signum()==0;}
+   }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/BookingSearch.java
+==================================================
+package com.travelbooking.model;
+   import java.util.*; import java.time.*; import java.math.*; 
+   public class BookingSearch {
+   private final String passengerName; private final BookingStatus status;
+public BookingSearch(String name,BookingStatus status){passengerName=name;this.status=status;}
+public boolean matches(Booking b){return b!=null&&(status==null||b.getStatus()==status)&&(passengerName==null||b.getPassengers().stream().anyMatch(p->p.fullName().toLowerCase().contains(passengerName.toLowerCase())));}
+   }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/BookingStatus.java
+==================================================
+package com.travelbooking.model;
+public enum BookingStatus { PENDING, CONFIRMED, CANCELLED, COMPLETED }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/CancellationPolicy.java
+==================================================
+package com.travelbooking.model;
+   import java.util.*; import java.time.*; import java.math.*; 
+   public class CancellationPolicy {
+   private final int freeCancellationHours; private final BigDecimal feePercentage;
+public CancellationPolicy(int hours,BigDecimal fee){if(hours<0||fee==null||fee.signum()<0||fee.compareTo(new BigDecimal("100"))>0)throw new IllegalArgumentException("Invalid policy");freeCancellationHours=hours;feePercentage=fee;}
+public boolean isFree(LocalDateTime departure,LocalDateTime now){return java.time.Duration.between(now,departure).toHours()>=freeCancellationHours;}
+public BigDecimal fee(BigDecimal total){return total.multiply(feePercentage).divide(new BigDecimal("100"),2,RoundingMode.HALF_UP);}
+   }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/CarRental.java
+==================================================
+package com.travelbooking.model;
+import java.math.*;import java.time.*;
+public class CarRental {
+ private final String rentalId; private final Vehicle vehicle; private final LocalDate pickupDate,returnDate; private BigDecimal dailyRate;
+ public CarRental(String id,Vehicle v,LocalDate pickup,LocalDate ret,BigDecimal rate){if(id==null||id.isBlank()||pickup==null||ret==null||!ret.isAfter(pickup)||rate==null||rate.signum()<=0)throw new IllegalArgumentException("Invalid rental");rentalId=id;vehicle=java.util.Objects.requireNonNull(v);pickupDate=pickup;returnDate=ret;dailyRate=rate;}
+ public BigDecimal calculateCost(){long days=java.time.temporal.ChronoUnit.DAYS.between(pickupDate,returnDate);return dailyRate.multiply(BigDecimal.valueOf(days));}
+ public boolean includes(LocalDate d){return d!=null&&!d.isBefore(pickupDate)&&d.isBefore(returnDate);}
+ public Vehicle getVehicle(){return vehicle;} public String getRentalId(){return rentalId;}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/City.java
+==================================================
+package com.travelbooking.model;
+public class City {
+ private final String name; private final Country country; private String timeZone;
+ public City(String name,Country country,String zone){if(name==null||name.isBlank())throw new IllegalArgumentException("City required");this.name=name.trim();this.country=java.util.Objects.requireNonNull(country);setTimeZone(zone);}
+ public void setTimeZone(String z){java.time.ZoneId.of(z);timeZone=z;}
+ public String displayName(){return name+", "+country.getName();}
+ public String getName(){return name;} public Country getCountry(){return country;}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/ContactInfo.java
+==================================================
+package com.travelbooking.model;
+public class ContactInfo {
+ private String email, phone;
+ public ContactInfo(String email,String phone){setEmail(email);setPhone(phone);}
+ public void setEmail(String v){if(v==null||!v.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"))throw new IllegalArgumentException("Invalid email");email=v.trim();}
+ public void setPhone(String v){if(v==null||!v.matches("^\\+?[0-9 ()-]{7,20}$"))throw new IllegalArgumentException("Invalid phone");phone=v.trim();}
+ public boolean hasEmail(String v){return v!=null&&email.equalsIgnoreCase(v.trim());}
+ public String getEmail(){return email;} public String getPhone(){return phone;}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/Country.java
+==================================================
+package com.travelbooking.model;
+public class Country {
+ private final String code; private String name,callingCode;
+ public Country(String code,String name,String calling){if(code==null||!code.matches("[A-Z]{2}"))throw new IllegalArgumentException("Use 2-letter country code");this.code=code;rename(name);setCallingCode(calling);}
+ public void rename(String s){if(s==null||s.isBlank())throw new IllegalArgumentException("Name required");name=s.trim();}
+ public void setCallingCode(String s){if(s==null||!s.matches("\\+?[0-9]{1,4}"))throw new IllegalArgumentException("Invalid calling code");callingCode=s;}
+ public boolean matches(String s){return s!=null&&code.equalsIgnoreCase(s.trim());}
+ public String getName(){return name;} public String getCode(){return code;}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/Coupon.java
+==================================================
+package com.travelbooking.model;
+import java.math.*;import java.time.*;
+public class Coupon {
+ private final String code; private final CouponType type; private final BigDecimal value; private final LocalDate expiry; private int usesRemaining;
+ public Coupon(String code,CouponType type,BigDecimal value,LocalDate expiry,int uses){if(code==null||code.isBlank()||value==null||value.signum()<=0||expiry==null||uses<1)throw new IllegalArgumentException("Invalid coupon");this.code=code;this.type=java.util.Objects.requireNonNull(type);this.value=value;this.expiry=expiry;usesRemaining=uses;}
+ public boolean validOn(LocalDate date){return date!=null&&!date.isAfter(expiry)&&usesRemaining>0;}
+ public BigDecimal discount(BigDecimal subtotal,LocalDate date){if(!validOn(date)||subtotal==null||subtotal.signum()<0)throw new IllegalStateException("Coupon invalid");BigDecimal d=type==CouponType.FIXED?value:subtotal.multiply(value).divide(new BigDecimal("100"),2,RoundingMode.HALF_UP);return d.min(subtotal);}
+ public void consume(){if(usesRemaining<1)throw new IllegalStateException("Coupon exhausted");usesRemaining--;}
+ public String getCode(){return code;} public int getUsesRemaining(){return usesRemaining;}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/CouponType.java
+==================================================
+package com.travelbooking.model;
+public enum CouponType { FIXED, PERCENTAGE }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/Destination.java
+==================================================
+package com.travelbooking.model;
+public class Destination {
+ private final String destinationId; private String name,description; private final City city; private boolean featured;
+ public Destination(String id,String name,String description,City city){if(id==null||id.isBlank())throw new IllegalArgumentException("ID required");destinationId=id;updateDetails(name,description);this.city=java.util.Objects.requireNonNull(city);}
+ public void updateDetails(String n,String d){if(n==null||n.isBlank()||d==null||d.isBlank())throw new IllegalArgumentException("Details required");name=n.trim();description=d.trim();}
+ public void feature(){featured=true;} public void removeFeature(){featured=false;}
+ public String displayLocation(){return name+" - "+city.displayName();}
+ public String getName(){return name;} public City getCity(){return city;} public boolean isFeatured(){return featured;}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/DocumentType.java
+==================================================
+package com.travelbooking.model;
+public enum DocumentType { PASSPORT, VISA, NATIONAL_ID }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/Flight.java
+==================================================
+package com.travelbooking.model;
+import java.time.*;
+public class Flight {
+ private final String number; private final Airline airline; private final Airport from,to; private final Aircraft aircraft; private LocalDateTime departure,arrival; private FlightStatus status=FlightStatus.SCHEDULED;
+ public Flight(String n,Airline a,Airport f,Airport t,Aircraft plane,LocalDateTime dep,LocalDateTime arr){if(n==null||n.isBlank())throw new IllegalArgumentException("Flight number required");number=n;airline=java.util.Objects.requireNonNull(a);from=java.util.Objects.requireNonNull(f);to=java.util.Objects.requireNonNull(t);aircraft=java.util.Objects.requireNonNull(plane);if(f.getCode().equals(t.getCode()))throw new IllegalArgumentException("Airports must differ");reschedule(dep,arr);}
+ public void reschedule(LocalDateTime d,LocalDateTime a){if(d==null||a==null||!a.isAfter(d))throw new IllegalArgumentException("Invalid flight times");departure=d;arrival=a;}
+ public void setStatus(FlightStatus s){if(status==FlightStatus.CANCELLED&&s!=FlightStatus.CANCELLED)throw new IllegalStateException("Cancelled flight cannot reopen");status=java.util.Objects.requireNonNull(s);}
+ public long durationMinutes(){return Duration.between(departure,arrival).toMinutes();}
+ public boolean bookable(){return status!=FlightStatus.CANCELLED&&status!=FlightStatus.ARRIVED;}
+ public boolean routeIs(String f,String t){return from.getCode().equalsIgnoreCase(f)&&to.getCode().equalsIgnoreCase(t);}
+ public String getNumber(){return number;} public FlightStatus getStatus(){return status;} public Aircraft getAircraft(){return aircraft;} public LocalDateTime getDeparture(){return departure;}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/FlightSearchCriteria.java
+==================================================
+package com.travelbooking.model;
+   import java.util.*; import java.time.*; import java.math.*; 
+   public class FlightSearchCriteria {
+   private final String from,to; private final LocalDate date; private final int passengers;
+public FlightSearchCriteria(String from,String to,LocalDate date,int passengers){if(from==null||!from.matches("[A-Z]{3}")||to==null||!to.matches("[A-Z]{3}")||from.equals(to)||date==null||passengers<1)throw new IllegalArgumentException("Invalid flight search");this.from=from;this.to=to;this.date=date;this.passengers=passengers;}
+public boolean matches(Flight f){return f!=null&&f.routeIs(from,to)&&f.getDeparture().toLocalDate().equals(date)&&f.bookable()&&f.getAircraft().availableSeats()>=passengers;}
+   }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/FlightStatus.java
+==================================================
+package com.travelbooking.model;
+public enum FlightStatus { SCHEDULED, BOARDING, DEPARTED, ARRIVED, DELAYED, CANCELLED }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/Hotel.java
+==================================================
+package com.travelbooking.model;
+import java.util.*;
+public class Hotel {
+ private final String id; private String name; private final Address address; private final HotelCategory category; private final List<HotelRoom> rooms=new ArrayList<>(); private final List<HotelRate> rates=new ArrayList<>(); private double rating;
+ public Hotel(String id,String name,Address address,HotelCategory category){if(id==null||id.isBlank())throw new IllegalArgumentException("ID required");this.id=id;rename(name);this.address=Objects.requireNonNull(address);this.category=Objects.requireNonNull(category);}
+ public void rename(String n){if(n==null||n.isBlank())throw new IllegalArgumentException("Name required");name=n.trim();}
+ public void addRoom(HotelRoom r){if(r==null||rooms.stream().anyMatch(x->x.getNumber().equals(r.getNumber())))throw new IllegalArgumentException("Duplicate or null room");rooms.add(r);}
+ public void addRate(HotelRate r){if(r==null||rates.stream().anyMatch(x->x.getCode().equals(r.getCode())))throw new IllegalArgumentException("Duplicate or null rate");rates.add(r);}
+ public void rate(double r){if(r<0||r>5||Double.isNaN(r))throw new IllegalArgumentException("Rating 0..5");rating=r;}
+ public int availableRooms(int guests){return (int)rooms.stream().filter(HotelRoom::available).filter(r->r.accommodates(guests)).count();}
+ public List<HotelRoom> findRooms(int guests){return rooms.stream().filter(HotelRoom::available).filter(r->r.accommodates(guests)).toList();}
+ public String getName(){return name;} public Address getAddress(){return address;} public double getRating(){return rating;} public String getId(){return id;}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/HotelCategory.java
+==================================================
+package com.travelbooking.model; public enum HotelCategory { ONE_STAR, TWO_STAR, THREE_STAR, FOUR_STAR, FIVE_STAR }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/HotelRate.java
+==================================================
+package com.travelbooking.model;
+import java.math.*;import java.time.*;
+public class HotelRate {
+ private final String code,currency; private BigDecimal nightlyPrice; private final LocalDate from,to;
+ public HotelRate(String c,BigDecimal p,String cur,LocalDate f,LocalDate t){if(c==null||c.isBlank()||p==null||p.signum()<=0||cur==null||!cur.matches("[A-Z]{3}")||f==null||t==null||t.isBefore(f))throw new IllegalArgumentException("Invalid rate");code=c;nightlyPrice=p;currency=cur;from=f;to=t;}
+ public void changePrice(BigDecimal p){if(p==null||p.signum()<=0)throw new IllegalArgumentException("Price must be positive");nightlyPrice=p;}
+ public boolean applies(LocalDate d){return d!=null&&!d.isBefore(from)&&!d.isAfter(to);}
+ public BigDecimal total(int nights){if(nights<1)throw new IllegalArgumentException("Nights must be positive");return nightlyPrice.multiply(BigDecimal.valueOf(nights));}
+ public BigDecimal getNightlyPrice(){return nightlyPrice;} public String getCurrency(){return currency;} public String getCode(){return code;}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/HotelRoom.java
+==================================================
+package com.travelbooking.model;
+import java.util.*;
+public class HotelRoom {
+ private final String number; private final RoomType type; private final int capacity; private final Set<Amenity> amenities=EnumSet.noneOf(Amenity.class); private RoomStatus status=RoomStatus.AVAILABLE;
+ public HotelRoom(String n,RoomType t,int c){if(n==null||n.isBlank()||c<1||c>12)throw new IllegalArgumentException("Invalid room");number=n.trim();type=Objects.requireNonNull(t);capacity=c;}
+ public void addAmenity(Amenity a){amenities.add(Objects.requireNonNull(a));}
+ public void removeAmenity(Amenity a){if(!amenities.remove(a))throw new IllegalArgumentException("Amenity absent");}
+ public void reserve(){if(status!=RoomStatus.AVAILABLE)throw new IllegalStateException("Room unavailable");status=RoomStatus.RESERVED;}
+ public void release(){if(status!=RoomStatus.RESERVED)throw new IllegalStateException("Room not reserved");status=RoomStatus.AVAILABLE;}
+ public void takeOutOfService(){if(status==RoomStatus.RESERVED)throw new IllegalStateException("Room reserved");status=RoomStatus.OUT_OF_SERVICE;}
+ public boolean accommodates(int guests){return guests>0&&guests<=capacity;} public boolean available(){return status==RoomStatus.AVAILABLE;}
+ public String getNumber(){return number;} public RoomType getType(){return type;} public Set<Amenity> getAmenities(){return Collections.unmodifiableSet(amenities);}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/HotelSearchCriteria.java
+==================================================
+package com.travelbooking.model;
+   import java.util.*; import java.time.*; import java.math.*; 
+   public class HotelSearchCriteria {
+   private final String city; private final LocalDate checkIn,checkOut; private final int guests; private final double minimumRating;
+public HotelSearchCriteria(String city,LocalDate in,LocalDate out,int guests,double rating){if(city==null||city.isBlank()||in==null||out==null||!out.isAfter(in)||guests<1||rating<0||rating>5)throw new IllegalArgumentException("Invalid hotel search");this.city=city;checkIn=in;checkOut=out;this.guests=guests;minimumRating=rating;}
+public boolean matches(Hotel h){return h!=null&&h.getAddress().isInCity(city)&&h.getRating()>=minimumRating;} public long nights(){return java.time.temporal.ChronoUnit.DAYS.between(checkIn,checkOut);}
+   }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/Invoice.java
+==================================================
+package com.travelbooking.model;
+import java.math.*;import java.time.*;
+public class Invoice {
+ private final String invoiceNumber; private final String bookingReference; private final BigDecimal total; private final LocalDate issueDate; private LocalDate dueDate; private boolean settled;
+ public Invoice(String number,String booking,BigDecimal total,LocalDate due){if(number==null||number.isBlank()||booking==null||booking.isBlank()||total==null||total.signum()<0||due==null)throw new IllegalArgumentException("Invalid invoice");invoiceNumber=number;bookingReference=booking;this.total=total;issueDate=LocalDate.now();dueDate=due;}
+ public void extendDueDate(LocalDate date){if(settled||date==null||date.isBefore(dueDate))throw new IllegalArgumentException("Due date can only be extended");dueDate=date;}
+ public void settle(){if(settled)throw new IllegalStateException("Already settled");settled=true;}
+ public boolean overdue(LocalDate today){return !settled&&today!=null&&today.isAfter(dueDate);}
+ public BigDecimal getTotal(){return total;} public String getInvoiceNumber(){return invoiceNumber;}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/Itinerary.java
+==================================================
+package com.travelbooking.model;
+import java.time.*;import java.util.*;
+public class Itinerary {
+ private final String id; private final List<String> activities=new ArrayList<>(); private LocalDate startDate,endDate;
+ public Itinerary(String id,LocalDate start,LocalDate end){if(id==null||id.isBlank())throw new IllegalArgumentException("ID required");this.id=id;setDates(start,end);}
+ public void setDates(LocalDate s,LocalDate e){if(s==null||e==null||e.isBefore(s))throw new IllegalArgumentException("Invalid itinerary dates");startDate=s;endDate=e;}
+ public void addActivity(String a){if(a==null||a.isBlank())throw new IllegalArgumentException("Activity required");activities.add(a.trim());}
+ public boolean removeActivity(String a){return activities.remove(a);}
+ public int durationDays(){return (int)java.time.temporal.ChronoUnit.DAYS.between(startDate,endDate)+1;}
+ public List<String> getActivities(){return Collections.unmodifiableList(activities);}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/Notification.java
+==================================================
+package com.travelbooking.model;
+   import java.util.*; import java.time.*; import java.math.*; 
+   public class Notification {
+   private final String recipient; private String message; private boolean read; private final LocalDateTime created=LocalDateTime.now();
+public Notification(String recipient,String message){if(recipient==null||recipient.isBlank()||message==null||message.isBlank())throw new IllegalArgumentException("Invalid notification");this.recipient=recipient;this.message=message;}
+public void markRead(){read=true;} public void updateMessage(String m){if(m==null||m.isBlank())throw new IllegalArgumentException("Message required");message=m;}
+public boolean isUnread(){return !read;} public String getMessage(){return message;}
+   }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/Passenger.java
+==================================================
+package com.travelbooking.model;
+import java.time.*;import java.util.Objects;
+public class Passenger {
+ private final String id; private String firstName,lastName; private LocalDate birthDate; private final ContactInfo contact;
+ public Passenger(String id,String first,String last,LocalDate birth,ContactInfo contact){this.id=req(id);this.contact=Objects.requireNonNull(contact);rename(first,last);setBirthDate(birth);}
+ private static String req(String s){if(s==null||s.isBlank())throw new IllegalArgumentException("Required text missing");return s.trim();}
+ public void rename(String f,String l){firstName=req(f);lastName=req(l);}
+ public void setBirthDate(LocalDate d){if(d==null||d.isAfter(LocalDate.now()))throw new IllegalArgumentException("Invalid birth date");birthDate=d;}
+ public int ageOn(LocalDate date){if(date==null||date.isBefore(birthDate))throw new IllegalArgumentException("Invalid age date");return Period.between(birthDate,date).getYears();}
+ public String fullName(){return firstName+" "+lastName;}
+ public String getId(){return id;} public ContactInfo getContact(){return contact;}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/PassengerManifest.java
+==================================================
+package com.travelbooking.model;
+   import java.util.*; import java.time.*; import java.math.*; 
+   public class PassengerManifest {
+   private final List<Passenger> passengers=new ArrayList<>();
+public void add(Passenger p){if(p==null||passengers.stream().anyMatch(x->x.getId().equals(p.getId())))throw new IllegalArgumentException("Duplicate passenger");passengers.add(p);}
+public boolean remove(String id){return passengers.removeIf(p->p.getId().equals(id));} public int size(){return passengers.size();} public List<Passenger> snapshot(){return List.copyOf(passengers);}
+   }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/Payment.java
+==================================================
+package com.travelbooking.model;
+import java.math.*;import java.time.*;
+public class Payment {
+ private final String paymentId; private final String bookingReference; private final BigDecimal amount; private final PaymentMethod method; private PaymentStatus status=PaymentStatus.PENDING; private final LocalDateTime createdAt=LocalDateTime.now();
+ public Payment(String id,String booking,BigDecimal amount,PaymentMethod method){if(id==null||id.isBlank()||booking==null||booking.isBlank()||amount==null||amount.signum()<=0)throw new IllegalArgumentException("Invalid payment");paymentId=id;bookingReference=booking;this.amount=amount;this.method=java.util.Objects.requireNonNull(method);}
+ public void markPaid(){if(status!=PaymentStatus.PENDING)throw new IllegalStateException("Payment not pending");status=PaymentStatus.PAID;}
+ public void markFailed(){if(status!=PaymentStatus.PENDING)throw new IllegalStateException("Payment not pending");status=PaymentStatus.FAILED;}
+ public void refund(){if(status!=PaymentStatus.PAID)throw new IllegalStateException("Only paid payment can refund");status=PaymentStatus.REFUNDED;}
+ public boolean refundable(){return status==PaymentStatus.PAID;} public BigDecimal getAmount(){return amount;} public PaymentStatus getStatus(){return status;} public String getPaymentId(){return paymentId;}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/PaymentMethod.java
+==================================================
+package com.travelbooking.model;
+public enum PaymentMethod { CARD, CASH, BANK_TRANSFER, MOBILE_MONEY }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/PaymentStatus.java
+==================================================
+package com.travelbooking.model;
+public enum PaymentStatus { PENDING, PAID, FAILED, REFUNDED }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/PriceQuote.java
+==================================================
+package com.travelbooking.model;
+   import java.util.*; import java.time.*; import java.math.*; 
+   public class PriceQuote {
+   private final BigDecimal base; private BigDecimal taxes,fees;
+public PriceQuote(BigDecimal base,BigDecimal taxes,BigDecimal fees){if(base==null||taxes==null||fees==null||base.signum()<0||taxes.signum()<0||fees.signum()<0)throw new IllegalArgumentException("Invalid quote");this.base=base;this.taxes=taxes;this.fees=fees;}
+public BigDecimal total(){return base.add(taxes).add(fees);} public void updateTaxes(BigDecimal v){if(v==null||v.signum()<0)throw new IllegalArgumentException("Invalid tax");taxes=v;} public void updateFees(BigDecimal v){if(v==null||v.signum()<0)throw new IllegalArgumentException("Invalid fee");fees=v;}
+   }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/Review.java
+==================================================
+package com.travelbooking.model;
+   import java.util.*; import java.time.*; import java.math.*; 
+   public class Review {
+   private final String author; private final int score; private String comment; private final LocalDate date;
+public Review(String author,int score,String comment,LocalDate date){if(author==null||author.isBlank()||score<1||score>5||comment==null||comment.isBlank()||date==null)throw new IllegalArgumentException("Invalid review");this.author=author;this.score=score;this.comment=comment;this.date=date;}
+public void editComment(String c){if(c==null||c.isBlank())throw new IllegalArgumentException("Comment required");comment=c.trim();}
+public boolean isPositive(){return score>=4;} public int getScore(){return score;}
+   }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/RoomStatus.java
+==================================================
+package com.travelbooking.model;
+public enum RoomStatus { AVAILABLE, RESERVED, OUT_OF_SERVICE }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/RoomType.java
+==================================================
+package com.travelbooking.model;
+public enum RoomType { SINGLE, DOUBLE, TWIN, FAMILY, SUITE }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/Seat.java
+==================================================
+package com.travelbooking.model;
+public class Seat {
+ private final String number; private final SeatClass seatClass; private final boolean window; private boolean occupied;
+ public Seat(String n,SeatClass c,boolean w){if(n==null||!n.matches("[1-9][0-9]{0,2}[A-F]"))throw new IllegalArgumentException("Invalid seat number");number=n;seatClass=java.util.Objects.requireNonNull(c);window=w;}
+ public void reserve(){if(occupied)throw new IllegalStateException("Seat occupied");occupied=true;}
+ public void release(){if(!occupied)throw new IllegalStateException("Seat is free");occupied=false;}
+ public boolean available(){return !occupied;} public boolean isWindow(){return window;}
+ public String getNumber(){return number;} public SeatClass getSeatClass(){return seatClass;}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/SeatClass.java
+==================================================
+package com.travelbooking.model;
+public enum SeatClass { ECONOMY, PREMIUM_ECONOMY, BUSINESS, FIRST }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/Transfer.java
+==================================================
+package com.travelbooking.model;
+   import java.util.*; import java.time.*; import java.math.*; 
+   public class Transfer {
+   private final String transferId; private final String pickup,dropoff; private final LocalDateTime pickupTime; private BigDecimal fare; private boolean assigned;
+public Transfer(String id,String pickup,String dropoff,LocalDateTime time,BigDecimal fare){if(id==null||id.isBlank()||pickup==null||pickup.isBlank()||dropoff==null||dropoff.isBlank()||time==null||fare==null||fare.signum()<=0)throw new IllegalArgumentException("Invalid transfer");transferId=id;this.pickup=pickup;this.dropoff=dropoff;pickupTime=time;this.fare=fare;}
+public void assignDriver(){if(assigned)throw new IllegalStateException("Driver already assigned");assigned=true;} public void changeFare(BigDecimal f){if(f==null||f.signum()<=0)throw new IllegalArgumentException("Fare positive");fare=f;} public boolean isAssigned(){return assigned;}
+   }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/TravelDocument.java
+==================================================
+package com.travelbooking.model;
+import java.time.LocalDate;
+public class TravelDocument {
+ private final String number,country; private final DocumentType type; private LocalDate expiry;
+ public TravelDocument(String number,String country,DocumentType type,LocalDate expiry){if(number==null||number.isBlank()||country==null||country.isBlank())throw new IllegalArgumentException("Document details required");this.number=number.trim();this.country=country.trim();this.type=java.util.Objects.requireNonNull(type);renewUntil(expiry);}
+ public void renewUntil(LocalDate date){if(date==null)throw new IllegalArgumentException("Expiry required");expiry=date;}
+ public boolean validOn(LocalDate date){return date!=null&&!expiry.isBefore(date);}
+ public long daysRemaining(LocalDate date){return java.time.temporal.ChronoUnit.DAYS.between(date,expiry);}
+ public String getNumber(){return number;} public DocumentType getType(){return type;}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/TravelInsurance.java
+==================================================
+package com.travelbooking.model;
+   import java.util.*; import java.time.*; import java.math.*; 
+   public class TravelInsurance {
+   private final String policyNumber; private final BigDecimal premium; private final LocalDate start,end; private boolean active=true;
+public TravelInsurance(String p,BigDecimal premium,LocalDate start,LocalDate end){if(p==null||p.isBlank()||premium==null||premium.signum()<=0||start==null||end==null||end.isBefore(start))throw new IllegalArgumentException("Invalid policy");policyNumber=p;this.premium=premium;this.start=start;this.end=end;}
+public void cancel(){active=false;} public boolean covers(LocalDate d){return active&&d!=null&&!d.isBefore(start)&&!d.isAfter(end);} public BigDecimal getPremium(){return premium;}
+   }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/TravelPackage.java
+==================================================
+package com.travelbooking.model;
+import java.math.*;import java.util.*;
+public class TravelPackage {
+ private final String code; private String title; private final List<Destination> destinations=new ArrayList<>(); private BigDecimal basePrice; private int availablePlaces;
+ public TravelPackage(String code,String title,BigDecimal price,int places){if(code==null||code.isBlank()||places<1)throw new IllegalArgumentException("Invalid package");this.code=code;rename(title);setPrice(price);availablePlaces=places;}
+ public void rename(String t){if(t==null||t.isBlank())throw new IllegalArgumentException("Title required");title=t.trim();}
+ public void setPrice(BigDecimal p){if(p==null||p.signum()<=0)throw new IllegalArgumentException("Price positive");basePrice=p;}
+ public void addDestination(Destination d){destinations.add(java.util.Objects.requireNonNull(d));}
+ public void reservePlaces(int n){if(n<1||n>availablePlaces)throw new IllegalArgumentException("Insufficient package places");availablePlaces-=n;}
+ public void releasePlaces(int n){if(n<1)throw new IllegalArgumentException("Positive places required");availablePlaces+=n;}
+ public BigDecimal priceFor(int people){if(people<1)throw new IllegalArgumentException("People required");return basePrice.multiply(BigDecimal.valueOf(people));}
+ public int getAvailablePlaces(){return availablePlaces;} public String getCode(){return code;}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/Vehicle.java
+==================================================
+package com.travelbooking.model;
+public class Vehicle {
+ private final String registration; private final VehicleType type; private int seats; private VehicleStatus status=VehicleStatus.AVAILABLE; private String make,model;
+ public Vehicle(String reg,VehicleType type,int seats,String make,String model){if(reg==null||reg.isBlank()||seats<1||seats>20)throw new IllegalArgumentException("Invalid vehicle");registration=reg;this.type=java.util.Objects.requireNonNull(type);this.seats=seats;setDescription(make,model);}
+ public void setDescription(String make,String model){if(make==null||make.isBlank()||model==null||model.isBlank())throw new IllegalArgumentException("Make and model required");this.make=make.trim();this.model=model.trim();}
+ public void rent(){if(status!=VehicleStatus.AVAILABLE)throw new IllegalStateException("Vehicle unavailable");status=VehicleStatus.RENTED;}
+ public void returnVehicle(){if(status!=VehicleStatus.RENTED)throw new IllegalStateException("Vehicle is not rented");status=VehicleStatus.AVAILABLE;}
+ public void scheduleMaintenance(){if(status==VehicleStatus.RENTED)throw new IllegalStateException("Vehicle rented");status=VehicleStatus.MAINTENANCE;}
+ public boolean fits(int passengers){return passengers>0&&passengers<=seats;} public boolean available(){return status==VehicleStatus.AVAILABLE;}
+ public String getRegistration(){return registration;} public VehicleType getType(){return type;}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/VehicleStatus.java
+==================================================
+package com.travelbooking.model;
+public enum VehicleStatus { AVAILABLE, RENTED, MAINTENANCE }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/VehicleType.java
+==================================================
+package com.travelbooking.model;
+public enum VehicleType { ECONOMY, COMPACT, SUV, VAN, LUXURY }
+
+==================================================
+FILE: src/main/java/com/travelbooking/model/VisaRequirement.java
+==================================================
+package com.travelbooking.model;
+   import java.util.*; import java.time.*; import java.math.*; 
+   public class VisaRequirement {
+   private final String nationality,destination; private final boolean required; private int minimumValidityDays;
+public VisaRequirement(String nationality,String destination,boolean required,int days){if(nationality==null||destination==null||days<0)throw new IllegalArgumentException("Invalid requirement");this.nationality=nationality;this.destination=destination;this.required=required;minimumValidityDays=days;}
+public boolean requiresVisa(){return required;} public void updateValidityDays(int days){if(days<0)throw new IllegalArgumentException("Days cannot be negative");minimumValidityDays=days;} public boolean documentMeetsValidity(long remaining){return remaining>=minimumValidityDays;}
+   }
+
+==================================================
+FILE: src/main/java/com/travelbooking/service/BookingService.java
+==================================================
+package com.travelbooking.service;
+import com.travelbooking.model.*;import com.travelbooking.exception.*;import java.util.*;
+public class BookingService {
+ private final Map<String,Booking> bookings=new LinkedHashMap<>();
+ public void create(Booking b){if(b==null)throw new IllegalArgumentException("Booking required");if(bookings.containsKey(b.getReference()))throw new DuplicateBookingException();bookings.put(b.getReference(),b);}
+ public Booking find(String ref){Booking b=bookings.get(ref);if(b==null)throw new BookingNotFoundException();return b;}
+ public void confirm(String ref){Booking b=find(ref);if(b.getPassengers().isEmpty())throw new PassengerNotFoundException();b.confirm();}
+ public void cancel(String ref){find(ref).cancel();}
+ public List<Booking> byStatus(BookingStatus status){return bookings.values().stream().filter(b->b.getStatus()==status).toList();}
+ public int count(){return bookings.size();}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/service/FlightSearchService.java
+==================================================
+package com.travelbooking.service;
+import com.travelbooking.model.*;import com.travelbooking.exception.*;import java.util.*;
+public class FlightSearchService {
+ private final List<Flight> flights=new ArrayList<>();
+ public void addFlight(Flight f){flights.add(java.util.Objects.requireNonNull(f));}
+ public List<Flight> search(FlightSearchCriteria criteria){if(criteria==null)throw new IllegalArgumentException("Criteria required");return flights.stream().filter(criteria::matches).toList();}
+ public Flight requireBookable(String number){return flights.stream().filter(f->f.getNumber().equalsIgnoreCase(number)).filter(Flight::bookable).findFirst().orElseThrow(FlightNotAvailableException::new);}
+}
+
+==================================================
+FILE: src/main/java/com/travelbooking/service/PaymentService.java
+==================================================
+package com.travelbooking.service;
+import com.travelbooking.model.*;import com.travelbooking.exception.*;import java.util.*;
+public class PaymentService {
+ private final Map<String,Payment> payments=new HashMap<>();
+ public void register(Payment p){if(p==null||payments.putIfAbsent(p.getPaymentId(),p)!=null)throw new IllegalArgumentException("Payment invalid or duplicate");}
+ public void charge(String id,boolean approved){Payment p=get(id);if(!approved){p.markFailed();throw new PaymentFailedException();}p.markPaid();}
+ public void refund(String id){Payment p=get(id);if(!p.refundable())throw new RefundNotAllowedException();p.refund();}
+ public Payment get(String id){Payment p=payments.get(id);if(p==null)throw new PaymentFailedException("Payment not found");return p;}
+}
