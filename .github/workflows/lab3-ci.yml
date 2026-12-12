@@ -1,0 +1,41 @@
+
+name: Lab 3 Java CI
+
+on:
+  push:
+    branches:
+      - lab3-development
+  pull_request:
+    branches:
+      - lab3-development
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: lab3/TravelBookingSystem-FullProject
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Run tests and generate coverage
+        run: mvn clean verify
+
+      - name: Build project
+        run: mvn package
+
+      - name: Upload JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: travel-booking-system
+          path: lab3/TravelBookingSystem-FullProject/target/*.jar
