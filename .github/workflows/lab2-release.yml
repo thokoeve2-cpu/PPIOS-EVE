@@ -5,7 +5,7 @@ name: Lab 2 Publish Release
 on:
   push:
     tags:
-      - 'v*'
+      - 'lab2-v*'
 
 permissions:
   contents: write
