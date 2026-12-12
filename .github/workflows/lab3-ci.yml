@@ -1,0 +1,51 @@
+
+name: Lab 3 Java CI and Release
+
+on:
+  push:
+    branches:
+      - lab3-development
+    tags:
+      - 'lab3-v*'
+  pull_request:
+    branches:
+      - lab3-development
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: lab3/TravelBookingSystem-FullProject
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Run tests and build executable JAR
+        run: mvn clean verify
+
+      - name: Upload JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: travel-booking-system
+          path: lab3/TravelBookingSystem-FullProject/target/travel-booking-system-1.0.0.jar
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/lab3-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Travel Booking System ${{ github.ref_name }}
+          generate_release_notes: true
+          files: lab3/TravelBookingSystem-FullProject/target/travel-booking-system-1.0.0.jar
