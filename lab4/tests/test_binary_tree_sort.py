@@ -1,5 +1,6 @@
 
 import unittest
+from array import array
 from sorting.binary_tree_sort import binary_tree_sort
 
 
@@ -16,6 +17,11 @@ class TestBinaryTreeSort(unittest.TestCase):
             binary_tree_sort([5, 2, 8, 1, 3]),
             [1, 2, 3, 5, 8]
         )
+
+    def test_array_input(self):
+        numbers = array('i', [5, 2, 8, 1, 3])
+        result = binary_tree_sort(numbers)
+        self.assertEqual(result, [1, 2, 3, 5, 8])
 
     def test_empty_list(self):
         self.assertEqual(binary_tree_sort([]), [])

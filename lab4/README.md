@@ -87,7 +87,7 @@ Run:
     coverage run --source=sorting,graph -m unittest discover -s tests
     coverage report -m
 
-The current test suite contains 65 tests and achieves 93% total code coverage.
+The current test suite contains 67 tests and achieves 93% total code coverage.
 
 ## Technologies Used
 

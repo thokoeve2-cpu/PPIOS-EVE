@@ -1,5 +1,5 @@
-
 import unittest
+from array import array
 from sorting.msd_radix_sort import msd_radix_sort
 
 
@@ -15,6 +15,13 @@ class TestMSDRadixSort(unittest.TestCase):
         self.assertEqual(
             msd_radix_sort([170, 45, 75, 90, 802, 24, 2, 66]),
             [2, 24, 45, 66, 75, 90, 170, 802]
+        )
+
+    def test_array_input(self):
+        numbers = array('i', [170, 45, 75, 802, 24, 2, 66])
+        self.assertEqual(
+            msd_radix_sort(numbers),
+            [2, 24, 45, 66, 75, 170, 802]
         )
 
     def test_negative_integers(self):
